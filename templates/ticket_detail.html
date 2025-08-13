@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ ticket.title }} - QuickDesk</title>
+    <style>
+        body{background-color:#121212;color:#e0e0e0;font-family:Arial,sans-serif;margin:0;padding:20px;}
+        .container{max-width:900px;margin:auto;}
+        a { color: #00aaff; text-decoration: none; }
+        a:hover { text-decoration: underline; }
+        .panel{background-color:#1e1e1e;padding:25px;border-radius:8px;border: 1px solid #333; margin-bottom: 20px;}
+        .question-header h1 { margin-top: 0; }
+        .question-meta{font-size:14px;color:#888;margin-bottom:20px;}
+        .question-body{line-height:1.6;}
+        .response-card { border-bottom: 1px solid #333; padding: 20px 0; }
+        .response-card:last-child { border-bottom: none; }
+        .response-meta { font-size: 13px; color: #888; margin-bottom: 10px; }
+        .response-content { line-height: 1.6; }
+        textarea{width:100%;padding:10px;border:1px solid #333;background-color:#252525;color:#e0e0e0;border-radius:4px;box-sizing:border-box;height:120px;resize:vertical;margin-bottom:10px;}
+        .btn{padding:10px 15px;border:none;background-color:#007bff;color:white;border-radius:4px;font-size:16px;cursor:pointer;text-decoration: none;}
+        .btn:hover{background-color:#0056b3;}
+        /* --- NEW: Flash Message Styles --- */
+        .flash-message { padding: 15px; margin-bottom: 20px; border-radius: 4px; color: #fff; }
+        .flash-success { background-color: #28a745; }
+        .flash-warning { background-color: #ffc107; }
+        .flash-danger { background-color: #dc3545; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <p><a href="{{ url_for('dashboard_page') }}">&larr; Back to Dashboard</a></p>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, message in messages %}
+              <div class="flash-message flash-{{ category }}">{{ message }}</div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+
+        <div class="panel">
+            <div class="question-header">
+                <h1>{{ ticket.title }}</h1>
+                <div class="question-meta">
+                    Asked by <strong>{{ ticket.author.username }}</strong> on {{ ticket.created_at.strftime('%B %d, %Y') }}
+                </div>
+            </div>
+            <hr style="border-color: #333; margin: 20px 0;">
+            <div class="question-body">
+                <p>{{ ticket.description | nl2br | safe }}</p>
+            </div>
+        </div>
+
+        {% if current_user.role == 'Agent' %}
+        <div class="panel">
+            <h3>Update Ticket Status</h3>
+            <form action="{{ url_for('update_status', ticket_id=ticket.id) }}" method="post">
+                <select name="status" style="padding: 8px; font-size: 16px;">
+                    <option value="Open" {% if ticket.status == 'Open' %}selected{% endif %}>Open</option>
+                    <option value="In Progress" {% if ticket.status == 'In Progress' %}selected{% endif %}>In Progress</option>
+                    <option value="Resolved" {% if ticket.status == 'Resolved' %}selected{% endif %}>Resolved</option>
+                    <option value="Closed" {% if ticket.status == 'Closed' %}selected{% endif %}>Closed</option>
+                </select>
+                <button type="submit" class="btn" style="margin-left: 10px;">Update</button>
+            </form>
+        </div>
+        {% endif %}
+
+        <div class="panel">
+            <h2>Responses ({{ ticket.responses|length }})</h2>
+            <hr style="border-color: #333; margin: 20px 0;">
+            {% for response in ticket.responses %}
+            <div class="response-card">
+                <div class="response-meta">
+                    <strong>{{ response.author.username }}</strong> responded on {{ response.created_at.strftime('%B %d, %Y') }}
+                </div>
+                <div class="response-content">
+                    <p>{{ response.content | nl2br | safe }}</p>
+                </div>
+            </div>
+            {% else %}
+            <p>No responses yet. Be the first to answer!</p>
+            {% endfor %}
+        </div>
+        
+        <div class="panel">
+            <h3>Post Your Response</h3>
+            <form action="{{ url_for('ticket_detail_page', ticket_id=ticket.id) }}" method="post">
+                <textarea name="content" required></textarea>
+                <button type="submit" class="btn">Submit Response</button>
+            </form>
+        </div>
+    </div>
+</body>
+</html>

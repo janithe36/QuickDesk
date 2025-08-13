@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your Profile - QuickDesk</title>
+    <style>
+        body{background-color:#121212;color:#e0e0e0;font-family:Arial,sans-serif;margin:0;padding:20px;}
+        .container{max-width:900px;margin:auto;}
+        a { color: #00aaff; text-decoration: none; }
+        a:hover { text-decoration: underline; }
+        .panel{background-color:#1e1e1e;padding:25px;border-radius:8px;border: 1px solid #333; margin-bottom: 20px;}
+        .profile-info { line-height: 1.8; }
+        .profile-info strong { color: #aaa; }
+        .form-group{margin-bottom:15px;}
+        label{display:block;margin-bottom:5px;}
+        input[type="password"]{width:100%;padding:8px;box-sizing:border-box;border:1px solid #333;background-color:#252525;color:#e0e0e0;border-radius:4px;}
+        .btn{padding:10px 15px;border:none;background-color:#007bff;color:white;border-radius:4px;font-size:16px;cursor:pointer;text-decoration: none;}
+        .btn:hover{background-color:#0056b3;}
+        .flash-message { padding: 15px; margin-bottom: 20px; border-radius: 4px; color: #fff; }
+        .flash-success { background-color: #28a745; }
+        .flash-danger { background-color: #dc3545; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <p><a href="{{ url_for('dashboard_page') }}">&larr; Back to Dashboard</a></p>
+        
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, message in messages %}
+              <div class="flash-message flash-{{ category }}">{{ message }}</div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+
+        <div class="panel">
+            <h1>Your Profile</h1>
+            <hr style="border-color: #333; margin: 20px 0;">
+            <div class="profile-info">
+                <p><strong>Username:</strong> {{ user.username }}</p>
+                <p><strong>Role:</strong> {{ user.role }}</p>
+            </div>
+        </div>
+
+        <div class="panel">
+            <h3>Change Your Password</h3>
+            <form action="{{ url_for('change_password') }}" method="post">
+                <div class="form-group">
+                    <label for="current_password">Current Password</label>
+                    <input type="password" id="current_password" name="current_password" required>
+                </div>
+                <div class="form-group">
+                    <label for="new_password">New Password</label>
+                    <input type="password" id="new_password" name="new_password" required>
+                </div>
+                <div class="form-group">
+                    <label for="confirm_password">Confirm New Password</label>
+                    <input type="password" id="confirm_password" name="confirm_password" required>
+                </div>
+                <button type="submit" class="btn">Update Password</button>
+            </form>
+        </div>
+    </div>
+</body>
+</html>
